@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database GMIST Jemaat Imanuel Ondong</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .photo-preview {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 0.5rem;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #e5e7eb;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #f3f4f6;
+        }
+        .stats-card {
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="bg-blue-700 text-white px-6 py-4">
+                <h1 class="text-2xl font-bold">Database GMIST Jemaat Imanuel Ondong</h1>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex border-b">
+                <button class="tab-btn py-3 px-6 font-medium text-blue-700 border-b-2 border-blue-700" data-tab="input">Input Data</button>
+                <button class="tab-btn py-3 px-6 font-medium text-gray-500 hover:text-blue-700" data-tab="view">Lihat Data</button>
+                <button class="tab-btn py-3 px-6 font-medium text-gray-500 hover:text-blue-700" data-tab="statistik">Statistik</button>
+                <button class="tab-btn py-3 px-6 font-medium text-gray-500 hover:text-blue-700" data-tab="search">Pencarian</button>
+            </div>
+            
+            <!-- Input Data Tab -->
+            <div id="input" class="tab-content active p-6">
+                <h2 class="text-xl font-semibold mb-4">Input Data Anggota Jemaat</h2>
+                <form id="anggotaForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Keluarga</label>
+                            <input type="text" name="nama_keluarga" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Anggota</label>
+                            <input type="text" name="nama_anggota" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Hubungan</label>
+                            <select name="hubungan" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="Kepala Keluarga">Kepala Keluarga</option>
+                                <option value="Istri">Istri</option>
+                                <option value="Anak">Anak</option>
+                                <option value="Orang Tua Ayah">Orang Tua Ayah</option>
+                                <option value="Orang Tua Ibu">Orang Tua Ibu</option>
+                                <option value="Kerabat">Kerabat</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin</label>
+                            <select name="jenis_kelamin" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kelompok Pelayanan</label>
+                        <select name="nama_kelompok_pelayanan" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <option value="Kanaan">Kanaan</option>
+                            <option value="Mahanaim">Mahanaim</option>
+                            <option value="Galilea">Galilea</option>
+                            <option value="Senggighilang">Senggighilang</option>
+                            <option value="Singkanaung">Singkanaung</option>
+                            <option value="Betel">Betel</option>
+                            <option value="Talitakum">Talitakum</option>
+                            <option value="Korintus">Korintus</option>
+                            <option value="Eirene">Eirene</option>
+                            <option value="Betsaida">Betsaida</option>
+                            <option value="Yerusalem">Yerusalem</option>
+                            <option value="Tiberias">Tiberias</option>
+                            <option value="Nain">Nain</option>
+                            <option value="Getsemani">Getsemani</option>
+                            <option value="Elim">Elim</option>
+                            <option value="Filadelfia">Filadelfia</option>
+                            <option value="Sinai">Sinai</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tempat Lahir</label>
+                            <input type="text" name="tempat_lahir" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Lahir</label>
+                            <input type="date" name="tanggal_lahir" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status Menikah</label>
+                            <select name="status_menikah" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="Menikah">Menikah</option>
+                                <option value="Belum Menikah">Belum Menikah</option>
+                                <option value="Duda">Duda</option>
+                                <option value="Janda">Janda</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bersekolah</label>
+                            <select name="bersekolah" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="Bersekolah">Bersekolah</option>
+                                <option value="Tidak Bersekolah">Tidak Bersekolah</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ijazah Terakhir</label>
+                            <input type="text" name="ijazah_terakhir" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Pekerjaan</label>
+                            <input type="text" name="pekerjaan" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Baptis</label>
+                            <select name="baptis" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="sudah">sudah</option>
+                                <option value="belum">belum</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Sidi</label>
+                            <select name="sidi" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="sudah">sudah</option>
+                                <option value="belum">belum</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Posisi dalam Jemaat</label>
+                        <select name="posisi_dalam_jemaat" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                            <option value="Pendeta Jemaat">Pendeta Jemaat</option>
+                            <option value="Penatua">Penatua</option>
+                            <option value="Diaken">Diaken</option>
+                            <option value="Anggota Jemaat">Anggota Jemaat</option>
+                            <option value="Simpatisan">Simpatisan</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Foto</label>
+                        <input type="file" name="foto" id="photoInput" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                        <div id="photoPreviewContainer" class="mt-2 hidden">
+                            <img id="photoPreview" src="#" alt="Preview foto anggota" class="photo-preview">
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4">
+                        <button type="submit" class="bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800">Simpan Data</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- View Data Tab -->
+            <div id="view" class="tab-content p-6">
+                <h2 class="text-xl font-semibold mb-4">Data Anggota Jemaat</h2>
+                <div class="bg-white rounded-lg shadow p-4">
+                    <div class="overflow-x-auto">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Foto</th>
+                                    <th>Nama</th>
+                                    <th>Keluarga</th>
+                                    <th>Kelompok</th>
+                                    <th>Umur</th>
+                                    <th>Jenis Kelamin</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataAnggota">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistik Tab -->
+            <div id="statistik" class="tab-content p-6">
+                <h2 class="text-xl font-semibold mb-4">Statistik Jemaat</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="stats-card bg-blue-100">
+                        <h3 class="font-semibold text-blue-800">Total Anggota</h3>
+                        <p class="text-3xl font-bold text-blue-700" id="totalAnggota">0</p>
+                    </div>
+                    <div class="stats-card bg-green-100">
+                        <h3 class="font-semibold text-green-800">Laki-laki</h3>
+                        <p class="text-3xl font-bold text-green-700" id="totalLaki">0</p>
+                    </div>
+                    <div class="stats-card bg-pink-100">
+                        <h3 class="font-semibold text-pink-800">Perempuan</h3>
+                        <p class="text-3xl font-bold text-pink-700" id="totalPerempuan">0</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="stats-card bg-purple-100">
+                        <h3 class="font-semibold text-purple-800">Sistem Pembaptisan</h3>
+                        <div class="flex items-center mt-2">
+                            <div class="w-3/4">
+                                <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                                    <div id="baptisBar" class="h-full bg-purple-600" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div class="w-1/4 pl-2">
+                                <span id="baptisPercent" class="font-medium">50%</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-sm mt-1">
+                            <span>Sudah (<span id="sudahBaptis">0</span>)</span>
+                            <span>Belum (<span id="belumBaptis">0</span>)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card bg-yellow-100">
+                        <h3 class="font-semibold text-yellow-800">Sidi SAG</h3>
+                        <div class="flex items-center mt-2">
+                            <div class="w-3/4">
+                                <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                                    <div id="sidiBar" class="h-full bg-yellow-600" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div class="w-1/4 pl-2">
+                                <span id="sidiPercent" class="font-medium">50%</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-sm mt-1">
+                            <span>Sudah (<span id="sudahSidi">0</span>)</span>
+                            <span>Belum (<span id="belumSidi">0</span>)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="stats-card bg-red-100">
+                        <h3 class="font-semibold text-red-800">Status Pernikahan</h3>
+                        <div class="mt-2 space-y-1">
+                            <div class="flex justify-between">
+                                <span>Menikah:</span>
+                                <span class="font-medium" id="statusMenikah">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Belum Menikah:</span>
+                                <span class="font-medium" id="statusBelumMenikah">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Duda:</span>
+                                <span class="font-medium" id="statusDuda">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Janda:</span>
+                                <span class="font-medium" id="statusJanda">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card bg-indigo-100">
+                        <h3 class="font-semibold text-indigo-800">Posisi dalam Jemaat</h3>
+                        <div class="mt-2 space-y-1">
+                            <div class="flex justify-between">
+                                <span>Pendeta:</span>
+                                <span class="font-medium" id="posisiPendeta">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Penatua:</span>
+                                <span class="font-medium" id="posisiPenatua">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Diaken:</span>
+                                <span class="font-medium" id="posisiDiaken">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Anggota:</span>
+                                <span class="font-medium" id="posisiAnggota">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Simpatisan:</span>
+                                <span class="font-medium" id="posisiSimpatisan">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-card bg-teal-100">
+                    <h3 class="font-semibold text-teal-800">Distribusi Kelompok Pelayanan</h3>
+                    <div class="mt-4">
+                        <canvas id="kelompokChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search Tab -->
+            <div id="search" class="tab-content p-6">
+                <h2 class="text-xl font-semibold mb-4">Pencarian Anggota</h2>
+                
+                <div class="bg-white rounded-lg shadow p-4 mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cari berdasarkan</label>
+                            <select id="searchBy" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                <option value="nama_anggota">Nama Anggota</option>
+                                <option value="nama_keluarga">Nama Keluarga</option>
+                                <option value="nama_kelompok_pelayanan">Kelompok Pelayanan</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Kata kunci</label>
+                            <div class="flex">
+                                <input type="text" id="searchKeyword" class="w-full px-3 py-2 border border-gray-300 rounded-l-md" placeholder="Masukkan kata kunci">
+                                <button id="searchBtn" class="bg-blue-700 text-white px-4 py-2 rounded-r-md hover:bg-blue-800">Cari</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-2">
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" id="searchExact" class="rounded text-blue-700">
+                            <span class="ml-2 text-sm text-gray-700">Pencarian tepat (match exact)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow p-4">
+                    <h3 class="font-semibold mb-2">Hasil Pencarian</h3>
+                    <div class="overflow-x-auto">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Foto</th>
+                                    <th>Nama</th>
+                                    <th>Keluarga</th>
+                                    <th>Kelompok</th>
+                                    <th>Umur</th>
+                                    <th>Jenis Kelamin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="searchResults">
+                                <!-- Hasil pencarian akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk detail data -->
+    <div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center px-6 py-4 border-b">
+                <h3 class="text-lg font-semibold">Detail Data Anggota</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="modalContent">
+                    <!-- Konten modal akan diisi oleh JavaScript -->
+                </div>
+            </div>
+            <div class="px-6 py-3 border-t flex justify-end">
+                <button id="closeModalBtn" class="bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Inisialisasi tab
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                // Hapus kelas active dari semua tab dan konten
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('border-blue-700', 'text-blue-700');
+                    btn.classList.add('text-gray-500');
+                });
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Tambahkan kelas active ke tab yang diklik dan tampilkan kontennya
+                button.classList.remove('text-gray-500');
+                button.classList.add('border-blue-700', 'text-blue-700');
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Jika tab statistik dibuka, perbarui chart
+                if (tabId === 'statistik') {
+                    updateChart();
+                }
+                
+                // Jika tab view data dibuka, muat ulang data
+                if (tabId === 'view') {
+                    loadAnggotaData();
+                }
+            });
+        });
+
+        // Preview foto sebelum upload
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoPreviewContainer = document.getElementById('photoPreviewContainer');
+
+        photoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    photoPreview.src = e.target.result;
+                    photoPreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                photoPreview.src = '#';
+                photoPreviewContainer.classList.add('hidden');
+            }
+        });
+
+        // Simulasi penyimpanan data (dalam aplikasi nyata, ini akan dikirim ke server)
+        const anggotaForm = document.getElementById('anggotaForm');
+        const anggotaData = [];
+        
+        anggotaForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(anggotaForm);
+            const anggota = {};
+            
+            for (let [key, value] of formData.entries()) {
+                anggota[key] = value;
+            }
+            
+            // Jika ada foto, simpan sebagai URL
+            if (photoInput.files.length > 0) {
+                anggota.foto = URL.createObjectURL(photoInput.files[0]);
+            } else {
+                anggota.foto = 'https://placehold.co/150x200?text=No+Photo';
+            }
+            
+            // Hitung umur
+            if (anggota.tanggal_lahir) {
+                const today = new Date();
+                const birthDate = new Date(anggota.tanggal_lahir);
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const monthDiff = today.getMonth() - birthDate.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                anggota.umur = age;
+            } else {
+                anggota.umur = 0;
+            }
+            
+            // Tambahkan ke array (simulasi database)
+            anggota.id = Date.now(); // ID unik
+            anggotaData.push(anggota);
+            
+            // Reset form
+            anggotaForm.reset();
+            photoPreviewContainer.classList.add('hidden');
+            
+            // Tampilkan notifikasi
+            alert('Data anggota berhasil disimpan!');
+            
+            // Pindah ke tab view data dan muat ulang
+            document.querySelector('[data-tab="view"]').click();
+            loadAnggotaData();
+        });
+
+        // Fungsi untuk memuat data anggota ke tabel
+        function loadAnggotaData() {
+            const tbody = document.getElementById('dataAnggota');
+            tbody.innerHTML = '';
+            
+            if (anggotaData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4">Belum ada data anggota</td></tr>';
+                return;
+            }
+            
+            anggotaData.forEach(anggota => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2"><img src="${anggota.foto}" alt="Foto ${anggota.nama_anggota}" class="w-12 h-12 object-cover rounded"></td>
+                    <td>${anggota.nama_anggota}</td>
+                    <td>${anggota.nama_keluarga}</td>
+                    <td>${anggota.nama_kelompok_pelayanan}</td>
+                    <td>${anggota.umur} tahun</td>
+                    <td>${anggota.jenis_kelamin}</td>
+                    <td>
+                        <button onclick="showDetail(${anggota.id})" class="text-blue-700 hover:text-blue-900 text-sm">Detail</button>
+                        <button onclick="deleteAnggota(${anggota.id})" class="text-red-700 hover:text-red-900 text-sm ml-2">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Update statistik
+            updateStatistics();
+        }
+
+        // Fungsi untuk menampilkan detail anggota
+        function showDetail(id) {
+            const anggota = anggotaData.find(a => a.id === id);
+            if (!anggota) return;
+            
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-1">
+                        <img src="${anggota.foto}" alt="Foto ${anggota.nama_anggota}" class="w-full rounded-lg shadow">
+                    </div>
+                    <div class="md:col-span-2">
+                        <h4 class="text-xl font-semibold mb-2">${anggota.nama_anggota}</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Nama Keluarga</p>
+                                <p class="font-medium">${anggota.nama_keluarga}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Hubungan</p>
+                                <p class="font-medium">${anggota.hubungan}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Jenis Kelamin</p>
+                                <p class="font-medium">${anggota.jenis_kelamin}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Kelompok Pelayanan</p>
+                                <p class="font-medium">${anggota.nama_kelompok_pelayanan}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Tempat/Tanggal Lahir</p>
+                                <p class="font-medium">${anggota.tempat_lahir}, ${formatDate(anggota.tanggal_lahir)}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Umur</p>
+                                <p class="font-medium">${anggota.umur} tahun</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Status Menikah</p>
+                                <p class="font-medium">${anggota.status_menikah}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Bersekolah</p>
+                                <p class="font-medium">${anggota.bersekolah}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Ijazah Terakhir</p>
+                                <p class="font-medium">${anggota.ijazah_terakhir || '-'}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Pekerjaan</p>
+                                <p class="font-medium">${anggota.pekerjaan || '-'}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Baptis</p>
+                                <p class="font-medium">${anggota.baptis}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Sidi</p>
+                                <p class="font-medium">${anggota.sidi}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Posisi dalam Jemaat</p>
+                                <p class="font-medium">${anggota.posisi_dalam_jemaat}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Tampilkan modal
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        // Fungsi untuk menghapus anggota
+        function deleteAnggota(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                const index = anggotaData.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    anggotaData.splice(index, 1);
+                    loadAnggotaData();
+                    updateStatistics();
+                    updateChart();
+                }
+            }
+        }
+
+        // Fungsi untuk menutup modal
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('detailModal').classList.add('hidden');
+        });
+        
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            document.getElementById('detailModal').classList.add('hidden');
+        });
+
+        // Fungsi untuk format tanggal
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        // Fungsi untuk update statistik
+        function updateStatistics() {
+            document.getElementById('totalAnggota').textContent = anggotaData.length;
+            
+            const totalLaki = anggotaData.filter(a => a.jenis_kelamin === 'Laki-laki').length;
+            document.getElementById('totalLaki').textContent = totalLaki;
+            
+            const totalPerempuan = anggotaData.filter(a => a.jenis_kelamin === 'Perempuan').length;
+            document.getElementById('totalPerempuan').textContent = totalPerempuan;
+            
+            const sudahBaptis = anggotaData.filter(a => a.baptis === 'sudah').length;
+            const belumBaptis = anggotaData.filter(a => a.baptis === 'belum').length;
+            const baptisPercent = anggotaData.length > 0 ? Math.round((sudahBaptis / anggotaData.length) * 100) : 0;
+            
+            document.getElementById('sudahBaptis').textContent = sudahBaptis;
+            document.getElementById('belumBaptis').textContent = belumBaptis;
+            document.getElementById('baptisPercent').textContent = `${baptisPercent}%`;
+            document.getElementById('baptisBar').style.width = `${baptisPercent}%`;
+            
+            const sudahSidi = anggotaData.filter(a => a.sidi === 'sudah').length;
+            const belumSidi = anggotaData.filter(a => a.sidi === 'belum').length;
+            const sidiPercent = anggotaData.length > 0 ? Math.round((sudahSidi / anggotaData.length) * 100) : 0;
+            
+            document.getElementById('sudahSidi').textContent = sudahSidi;
+            document.getElementById('belumSidi').textContent = belumSidi;
+            document.getElementById('sidiPercent').textContent = `${sidiPercent}%`;
+            document.getElementById('sidiBar').style.width = `${sidiPercent}%`;
+            
+            document.getElementById('statusMenikah').textContent = anggotaData.filter(a => a.status_menikah === 'Menikah').length;
+            document.getElementById('statusBelumMenikah').textContent = anggotaData.filter(a => a.status_menikah === 'Belum Menikah').length;
+            document.getElementById('statusDuda').textContent = anggotaData.filter(a => a.status_menikah === 'Duda').length;
+            document.getElementById('statusJanda').textContent = anggotaData.filter(a => a.status_menikah === 'Janda').length;
+            
+            document.getElementById('posisiPendeta').textContent = anggotaData.filter(a => a.posisi_dalam_jemaat === 'Pendeta Jemaat').length;
+            document.getElementById('posisiPenatua').textContent = anggotaData.filter(a => a.posisi_dalam_jemaat === 'Penatua').length;
+            document.getElementById('posisiDiaken').textContent = anggotaData.filter(a => a.posisi_dalam_jemaat === 'Diaken').length;
+            document.getElementById('posisiAnggota').textContent = anggotaData.filter(a => a.posisi_dalam_jemaat === 'Anggota Jemaat').length;
+            document.getElementById('posisiSimpatisan').textContent = anggotaData.filter(a => a.posisi_dalam_jemaat === 'Simpatisan').length;
+        }
+
+        // Fungsi untuk membuat chart kelompok pelayanan
+        let kelompokChart;
+
+        function updateChart() {
+            const kelompokLabels = [
+                'Kanaan', 'Mahanaim', 'Galilea', 'Senggighilang', 'Singkanaung', 
+                'Betel', 'Talitakum', 'Korintus', 'Eirene', 'Betsaida', 
+                'Yerusalem', 'Tiberias', 'Nain', 'Getsemani', 'Elim', 
+                'Filadelfia', 'Sinai'
+            ];
+            
+            const kelompokData = kelompokLabels.map(kelompok => {
+                return anggotaData.filter(a => a.nama_kelompok_pelayanan === kelompok).length;
+            });
+            
+            const ctx = document.getElementById('kelompokChart').getContext('2d');
+            
+            if (kelompokChart) {
+                kelompokChart.destroy();
+            }
+            
+            kelompokChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: kelompokLabels,
+                    datasets: [{
+                        label: 'Jumlah Anggota',
+                        data: kelompokData,
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fungsi untuk pencarian
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const searchBy = document.getElementById('searchBy').value;
+            const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+            const exactSearch = document.getElementById('searchExact').checked;
+            
+            const results = anggotaData.filter(anggota => {
+                if (exactSearch) {
+                    return anggota[searchBy].toLowerCase() === keyword;
+                } else {
+                    return anggota[searchBy].toLowerCase().includes(keyword);
+                }
+            });
+            
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = '';
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = '<tr><td colspan="6" class="text-center py-4">Tidak ditemukan data yang sesuai</td></tr>';
+                return;
+            }
+            
+            results.forEach(anggota => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2"><img src="${anggota.foto}" alt="Foto ${anggota.nama_anggota}" class="w-12 h-12 object-cover rounded"></td>
+                    <td>${anggota.nama_anggota}</td>
+                    <td>${anggota.nama_keluarga}</td>
+                    <td>${anggota.nama_kelompok_pelayanan}</td>
+                    <td>${anggota.umur} tahun</td>
+                    <td>${anggota.jenis_kelamin}</td>
+                `;
+                resultsContainer.appendChild(tr);
+            });
+        });
+
+        // Muat data saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAnggotaData();
+            
+            // Tambahkan beberapa data dummy untuk demo
+            if (anggotaData.length === 0) {
+                anggotaData.push({
+                    id: 1,
+                    nama_keluarga: 'Doe',
+                    nama_anggota: 'John Doe',
+                    hubungan: 'Kepala Keluarga',
+                    jenis_kelamin: 'Laki-laki',
+                    nama_kelompok_pelayanan: 'Kanaan',
+                    tempat_lahir: 'Jakarta',
+                    tanggal_lahir: '1980-05-15',
+                    status_menikah: 'Menikah',
+                    bersekolah: 'Tidak Bersekolah',
+                    ijazah_terakhir: 'S1 Teknik',
+                    pekerjaan: 'Insinyur',
+                    baptis: 'sudah',
+                    sidi: 'sudah',
+                    posisi_dalam_jemaat: 'Anggota Jemaat',
+                    foto: 'https://placehold.co/150x200?text=John+Doe',
+                    umur: 43
+                });
+                
+                anggotaData.push({
+                    id: 2,
+                    nama_keluarga: 'Doe',
+                    nama_anggota: 'Jane Doe',
+                    hubungan: 'Istri',
+                    jenis_kelamin: 'Perempuan',
+                    nama_kelompok_pelayanan: 'Kanaan',
+                    tempat_lahir: 'Bandung',
+                    tanggal_lahir: '1985-08-20',
+                    status_menikah: 'Menikah',
+                    bersekolah: 'Bersekolah',
+                    ijazah_terakhir: 'S1 Ekonomi',
+                    pekerjaan: 'Akuntan',
+                    baptis: 'sudah',
+                    sidi: 'sudah',
+                    posisi_dalam_jemaat: 'Anggota Jemaat',
+                    foto: 'https://placehold.co/150x200?text=Jane+Doe',
+                    umur: 38
+                });
+                
+                loadAnggotaData();
+                updateChart();
+            }
+        });
+    </script>
+</body>
+</html>

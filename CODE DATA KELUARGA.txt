@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database GMIST JEMAAT IMANUEL ONDONG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .family-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .responsive-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto p-4 max-w-7xl">
+        <!-- Header -->
+        <header class="bg-white shadow-md rounded-lg p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div class="mb-4 md:mb-0">
+                    <h1 class="text-3xl font-bold text-blue-800">Database GMIST Jemaat Imanuel Ondong</h1>
+                    <p class="text-gray-600">Sistem manajemen data keluarga terpadu</p>
+                </div>
+                <div>
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/6/66/Logo_GMIST.jpg" alt="Logo keluarga dengan ilustrasi pohon keluarga berwarna biru dan hijau dengan ikon orang di bawahnya" class="h-12 rounded-lg">
+                </div>
+            </div>
+        </header>
+
+        <!-- Search and Action Buttons -->
+        <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex-1">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Cari keluarga, anggota..." 
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openAddModal()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition">
+                        <i class="fas fa-plus"></i> Tambah Keluarga
+                    </button>
+                    <button onclick="exportToCSV()" 
+                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition">
+                        <i class="fas fa-file-export"></i> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Total Keluarga</h3>
+                <p class="text-2xl font-bold" id="totalFamilies">0</p>
+            </div>
+            <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Total Anggota</h3>
+                <p class="text-2xl font-bold" id="totalMembers">0</p>
+            </div>
+            <div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Sudah Baptis</h3>
+                <p class="text-2xl font-bold" id="totalBaptized">0</p>
+            </div>
+            <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white p-4 rounded-lg shadow">
+                <h3 class="font-semibold">Sudah Sidi</h3>
+                <p class="text-2xl font-bold" id="totalSidi">0</p>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="responsive-table">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keluarga</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kepala Keluarga</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Anggota</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelompok</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="familyTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Data akan dimuat disini -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-10 hidden">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e6838d77-7922-42a1-9d5c-97b0d389d682.png" alt="Ilustrasi database kosong dengan ikon folder terbuka dan tanda seru" class="mx-auto mb-4 rounded-lg">
+            <h3 class="text-xl font-semibold text-gray-700">Data keluarga belum tersedia</h3>
+            <p class="text-gray-500 mb-4">Tambahkan data keluarga pertama Anda dengan mengklik tombol Tambah Keluarga</p>
+            <button onclick="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                <i class="fas fa-plus"></i> Tambah Keluarga
+            </button>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="familyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800" id="modalTitle">Tambah Data Keluarga</h2>
+                    <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="familyForm" class="space-y-4">
+                    <input type="hidden" id="familyId">
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Informasi Keluarga -->
+                        <div class="col-span-2 bg-blue-50 p-3 rounded-lg">
+                            <h3 class="font-semibold text-blue-800 mb-2">Informasi Keluarga</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="namaKeluarga" class="block text-sm font-medium text-gray-700">Nama Keluarga*</label>
+                                    <input type="text" id="namaKeluarga" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="kepalaKeluarga" class="block text-sm font-medium text-gray-700">Kepala Keluarga*</label>
+                                    <input type="text" id="kepalaKeluarga" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="namaKelompok" class="block text-sm font-medium text-gray-700">Nama Kelompok</label>
+                                    <input type="text" id="namaKelompok" 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Informasi Anggota -->
+                        <div class="col-span-2 bg-green-50 p-3 rounded-lg">
+                            <h3 class="font-semibold text-green-800 mb-2">Informasi Anggota Keluarga</h3>
+                            <div id="memberFields">
+                                <!-- Member fields will be added here -->
+                            </div>
+                            <button type="button" onclick="addMemberField()" class="mt-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">
+                                <i class="fas fa-plus mr-1"></i> Tambah Anggota
+                            </button>
+                        </div>
+                        
+                        <!-- Informasi Lainnya -->
+                        <div class="col-span-2 bg-purple-50 p-3 rounded-lg">
+                            <h3 class="font-semibold text-purple-800 mb-2">Informasi Lainnya</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="tempatLahir" class="block text-sm font-medium text-gray-700">Tempat Lahir*</label>
+                                    <input type="text" id="tempatLahir" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="tanggalLahir" class="block text-sm font-medium text-gray-700">Tanggal Lahir*</label>
+                                    <input type="date" id="tanggalLahir" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="jenisKelamin" class="block text-sm font-medium text-gray-700">Jenis Kelamin*</label>
+                                    <select id="jenisKelamin" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                        <option value="">Pilih Jenis Kelamin</option>
+                                        <option value="Laki-laki">Laki-laki</option>
+                                        <option value="Perempuan">Perempuan</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="statusMenikah" class="block text-sm font-medium text-gray-700">Status Menikah*</label>
+                                    <select id="statusMenikah" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                        <option value="">Pilih Status</option>
+                                        <option value="Menikah">Menikah</option>
+                                        <option value="Belum Menikah">Belum Menikah</option>
+                                        <option value="Duda">Duda</option>
+                                        <option value="Janda">Janda</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="pendidikan" class="block text-sm font-medium text-gray-700">Pendidikan</label>
+                                    <input type="text" id="pendidikan" 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="ijazahTerakhir" class="block text-sm font-medium text-gray-700">Ijazah Terakhir</label>
+                                    <input type="text" id="ijazahTerakhir" 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="pekerjaan" class="block text-sm font-medium text-gray-700">Pekerjaan</label>
+                                    <input type="text" id="pekerjaan" 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                </div>
+                                <div>
+                                    <label for="baptis" class="block text-sm font-medium text-gray-700">Baptis*</label>
+                                    <select id="baptis" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                        <option value="">Pilih Status</option>
+                                        <option value="Sudah">Sudah</option>
+                                        <option value="Belum">Belum</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="sidi" class="block text-sm font-medium text-gray-700">Sidi*</label>
+                                    <select id="sidi" required 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                        <option value="">Pilih Status</option>
+                                        <option value="Sudah">Sudah</option>
+                                        <option value="Belum">Belum</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2">
+                                    <label for="photo" class="block text-sm font-medium text-gray-700">Foto Diri</label>
+                                    <input type="file" id="photo" accept="image/*" 
+                                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                                    <div class="mt-2 flex justify-center">
+                                        <img id="photoPreview" src="" alt="Preview Foto" class="hidden max-h-32 rounded-lg" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ea64a77c-2bde-4258-96cf-fd147ae9a868.png">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                            Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800" id="detailTitle">Detail Keluarga</h2>
+                    <button onclick="closeDetailModal()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7cc582e3-dcce-44ad-8fbb-bb526d5276a5.png" alt="Ilustrasi keluarga bahagia dengan ikon untuk setiap anggota keluarga di bawah sebuah pohon" 
+                            class="rounded-lg shadow-md h-40">
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Nama Keluarga</h3>
+                                <p id="detailNamaKeluarga" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Kepala Keluarga</h3>
+                                <p id="detailKepalaKeluarga" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Nama Kelompok</h3>
+                                <p id="detailNamaKelompok" class="text-gray-900">-</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-semibold text-gray-700">Anggota Keluarga</h3>
+                            <div id="detailAnggotaKeluarga" class="mt-2 space-y-2">
+                                <!-- Members will be listed here -->
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Tempat Lahir</h3>
+                                <p id="detailTempatLahir" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Tanggal Lahir</h3>
+                                <p id="detailTanggalLahir" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Jenis Kelamin</h3>
+                                <p id="detailJenisKelamin" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Status Menikah</h3>
+                                <p id="detailStatusMenikah" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Pendidikan</h3>
+                                <p id="detailPendidikan" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Ijazah Terakhir</h3>
+                                <p id="detailIjazahTerakhir" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Pekerjaan</h3>
+                                <p id="detailPekerjaan" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Baptis</h3>
+                                <p id="detailBaptis" class="text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-gray-700">Sidi</h3>
+                                <p id="detailSidi" class="text-gray-900">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end pt-4">
+                        <button onclick="closeDetailModal()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                    <i class="fas fa-exclamation-triangle text-red-600"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mt-3" id="confirmTitle">Hapus Data Keluarga?</h3>
+                <p class="text-sm text-gray-500 mt-2">Data yang dihapus tidak dapat dikembalikan.</p>
+                
+                <div class="mt-4 flex justify-center space-x-3">
+                    <button onclick="closeConfirmModal()" type="button" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button onclick="confirmDelete()" type="button" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Photo handling
+        function handlePhotoUpload(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(previewId).src = e.target.result;
+                    document.getElementById(previewId).classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Initialize data
+        let families = JSON.parse(localStorage.getItem('families')) || [];
+        let currentFamilyId = null;
+        
+        // DOM Elements
+        const familyTableBody = document.getElementById('familyTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const familyForm = document.getElementById('familyForm');
+        const searchInput = document.getElementById('searchInput');
+        
+        // Statistic elements
+        const totalFamiliesEl = document.getElementById('totalFamilies');
+        const totalMembersEl = document.getElementById('totalMembers');
+        const totalBaptizedEl = document.getElementById('totalBaptized');
+        const totalSidiEl = document.getElementById('totalSidi');
+        
+        // Load data when page is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            renderFamilyTable();
+            updateStatistics();
+            
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                renderFamilyTable(this.value.toLowerCase());
+            });
+            
+            // Form submission
+            familyForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveFamily();
+            });
+
+            // Handle photo preview
+            document.getElementById('photo').addEventListener('change', function() {
+                handlePhotoUpload(this, 'photoPreview');
+            });
+        });
+        
+        // Render family table
+        function renderFamilyTable(searchTerm = '') {
+            familyTableBody.innerHTML = '';
+            
+            const filteredFamilies = families.filter(family => {
+                if (!searchTerm) return true;
+                
+                return (
+                    family.namaKeluarga.toLowerCase().includes(searchTerm) ||
+                    family.kepalaKeluarga.toLowerCase().includes(searchTerm) ||
+                    family.namaKelompok.toLowerCase().includes(searchTerm) ||
+                    family.anggota.some(member => 
+                        member.namaAnggota.toLowerCase().includes(searchTerm) ||
+                        member.jenisKelamin.toLowerCase().includes(searchTerm)
+                    )
+                );
+            });
+            
+            if (filteredFamilies.length === 0) {
+                emptyState.classList.remove('hidden');
+                familyTableBody.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                familyTableBody.classList.remove('hidden');
+                
+                filteredFamilies.forEach((family, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    
+                    const membersCount = family.anggota.filter(m => m.namaAnggota).length;
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${family.namaKeluarga}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">${family.kepalaKeluarga}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${membersCount} Anggota</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${family.namaKelompok || '-'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="showDetail('${family.id}')" class="text-blue-600 hover:text-blue-900 mr-3">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button onclick="editFamily('${family.id}')" class="text-yellow-600 hover:text-yellow-900 mr-3">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="showDeleteConfirm('${family.id}')" class="text-red-600 hover:text-red-900">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    familyTableBody.appendChild(row);
+                });
+            }
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            totalFamiliesEl.textContent = families.length;
+            
+            const totalMembers = families.reduce((sum, family) => {
+                return sum + family.anggota.filter(m => m.namaAnggota).length;
+            }, 0);
+            
+            totalMembersEl.textContent = totalMembers;
+            
+            const totalBaptized = families.reduce((sum, family) => {
+                return sum + family.anggota.filter(m => m.baptis === 'Sudah' && m.namaAnggota).length;
+            }, 0);
+            
+            totalBaptizedEl.textContent = totalBaptized;
+            
+            const totalSidi = families.reduce((sum, family) => {
+                return sum + family.anggota.filter(m => m.sidi === 'Sudah' && m.namaAnggota).length;
+            }, 0);
+            
+            totalSidiEl.textContent = totalSidi;
+        }
+        
+        // Modal functions
+        function openAddModal() {
+            currentFamilyId = null;
+            document.getElementById('modalTitle').textContent = 'Tambah Data Keluarga';
+            document.getElementById('familyId').value = '';
+            document.getElementById('familyForm').reset();
+            
+            // Clear member fields
+            document.getElementById('memberFields').innerHTML = '';
+            
+            // Add default member field
+            addMemberField();
+            
+            document.getElementById('familyModal').classList.remove('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('familyModal').classList.add('hidden');
+        }
+        
+        function editFamily(id) {
+            const family = families.find(f => f.id === id);
+            if (!family) return;
+            
+            currentFamilyId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Data Keluarga';
+            
+            // Fill form
+            document.getElementById('familyId').value = family.id;
+            document.getElementById('namaKeluarga').value = family.namaKeluarga;
+            document.getElementById('kepalaKeluarga').value = family.kepalaKeluarga;
+            document.getElementById('namaKelompok').value = family.namaKelompok || '';
+            
+            // Clear and fill member fields
+            const memberFields = document.getElementById('memberFields');
+            memberFields.innerHTML = '';
+            
+            family.anggota.forEach((member, index) => {
+                memberFields.appendChild(createMemberField(member, index));
+            });
+            
+            document.getElementById('familyModal').classList.remove('hidden');
+        }
+        
+        // Member field functions
+        function addMemberField() {
+            const memberFields = document.getElementById('memberFields');
+            const memberIndex = memberFields.childElementCount;
+            memberFields.appendChild(createMemberField({}, memberIndex));
+        }
+        
+        function createMemberField(member = {}, index) {
+            const memberDiv = document.createElement('div');
+            memberDiv.className = 'member-entry bg-white p-3 rounded-lg shadow-sm mb-2';
+            
+            memberDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <h4 class="font-medium text-gray-700">Anggota ${index + 1}</h4>
+                    <button type="button" onclick="removeMemberField(this)" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label for="anggota-${index}-nama" class="block text-sm text-gray-700">Nama Anggota</label>
+                        <input type="text" id="anggota-${index}-nama" value="${member.namaAnggota || ''}" 
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1 px-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="anggota-${index}-jk" class="block text-sm text-gray-700">Jenis Kelamin</label>
+                        <select id="anggota-${index}-jk" 
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1 px-2 text-sm">
+                            <option value="">Pilih</option>
+                            <option value="Laki-laki" ${member.jenisKelamin === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+                            <option value="Perempuan" ${member.jenisKelamin === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="anggota-${index}-baptis" class="block text-sm text-gray-700">Baptis</label>
+                        <select id="anggota-${index}-baptis" 
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1 px-2 text-sm">
+                            <option value="">Pilih</option>
+                            <option value="Sudah" ${member.baptis === 'Sudah' ? 'selected' : ''}>Sudah</option>
+                            <option value="Belum" ${member.baptis === 'Belum' ? 'selected' : ''}>Belum</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="anggota-${index}-sidi" class="block text-sm text-gray-700">Sidi</label>
+                        <select id="anggota-${index}-sidi" 
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1 px-2 text-sm">
+                            <option value="">Pilih</option>
+                            <option value="Sudah" ${member.sidi === 'Sudah' ? 'selected' : ''}>Sudah</option>
+                            <option value="Belum" ${member.sidi === 'Belum' ? 'selected' : ''}>Belum</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="anggota-${index}-photo" class="block text-sm text-gray-700">Foto</label>
+                        <input type="file" id="anggota-${index}-photo" accept="image/*" 
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1 px-2 text-sm">
+                        ${member.foto ? `<img src="${member.foto}" class="mt-2 max-h-20 rounded-lg">` : ''}
+                    </div>
+                </div>
+            `;
+            
+            return memberDiv;
+        }
+        
+        function removeMemberField(button) {
+            if (document.querySelectorAll('.member-entry').length > 1) {
+                button.closest('.member-entry').remove();
+            } else {
+                alert('Minimal harus ada 1 anggota keluarga');
+            }
+        }
+        
+        // Save family data
+        function saveFamily() {
+            // Collect member data
+            const anggota = [];
+            const memberEntries = document.querySelectorAll('.member-entry');
+            
+            memberEntries.forEach((entry, index) => {
+                const namaAnggota = document.getElementById(`anggota-${index}-nama`).value;
+                const jenisKelamin = document.getElementById(`anggota-${index}-jk`).value;
+                const baptis = document.getElementById(`anggota-${index}-baptis`).value;
+                const sidi = document.getElementById(`anggota-${index}-sidi`).value;
+                
+                if (namaAnggota) {
+                    anggota.push({
+                        namaAnggota,
+                        jenisKelamin,
+                        baptis,
+                        sidi
+                    });
+                }
+            });
+            
+            // Create or update family
+            const familyData = {
+                namaKeluarga: document.getElementById('namaKeluarga').value,
+                kepalaKeluarga: document.getElementById('kepalaKeluarga').value,
+                namaKelompok: document.getElementById('namaKelompok').value,
+                tempatLahir: document.getElementById('tempatLahir').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                jenisKelamin: document.getElementById('jenisKelamin').value,
+                statusMenikah: document.getElementById('statusMenikah').value,
+                pendidikan: document.getElementById('pendidikan').value,
+                ijazahTerakhir: document.getElementById('ijazahTerakhir').value,
+                pekerjaan: document.getElementById('pekerjaan').value,
+                baptis: document.getElementById('baptis').value,
+                sidi: document.getElementById('sidi').value,
+                anggota
+            };
+            
+            if (currentFamilyId) {
+                // Update existing family
+                const index = families.findIndex(f => f.id === currentFamilyId);
+                if (index !== -1) {
+                    familyData.id = currentFamilyId;
+                    families[index] = familyData;
+                }
+            } else {
+                // Create new family
+                familyData.id = Date.now().toString();
+                families.push(familyData);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('families', JSON.stringify(families));
+            
+            // Update UI
+            renderFamilyTable();
+            updateStatistics();
+            closeModal();
+        }
+        
+        // Detail modal functions
+        function showDetail(id) {
+            const family = families.find(f => f.id === id);
+            if (!family) return;
+            
+            document.getElementById('detailTitle').textContent = `Detail ${family.namaKeluarga}`;
+            
+            // Fill detail data
+            document.getElementById('detailNamaKeluarga').textContent = family.namaKeluarga;
+            document.getElementById('detailKepalaKeluarga').textContent = family.kepalaKeluarga;
+            document.getElementById('detailNamaKelompok').textContent = family.namaKelompok || '-';
+            document.getElementById('detailTempatLahir').textContent = family.tempatLahir;
+            document.getElementById('detailTanggalLahir').textContent = family.tanggalLahir || '-';
+            document.getElementById('detailJenisKelamin').textContent = family.jenisKelamin;
+            document.getElementById('detailStatusMenikah').textContent = family.statusMenikah;
+            document.getElementById('detailPendidikan').textContent = family.pendidikan || '-';
+            document.getElementById('detailIjazahTerakhir').textContent = family.ijazahTerakhir || '-';
+            document.getElementById('detailPekerjaan').textContent = family.pekerjaan || '-';
+            document.getElementById('detailBaptis').textContent = family.baptis;
+            document.getElementById('detailSidi').textContent = family.sidi;
+            
+            // Fill members
+            const anggotaContainer = document.getElementById('detailAnggotaKeluarga');
+            anggotaContainer.innerHTML = '';
+            
+            family.anggota.forEach(member => {
+                if (!member.namaAnggota) return;
+                
+                const memberDiv = document.createElement('div');
+                memberDiv.className = 'bg-gray-50 p-2 rounded-md';
+                
+                memberDiv.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="flex-shrink-0">
+                            ${member.foto ? 
+                                `<img src="${member.foto}" class="w-16 h-16 rounded-full object-cover">` : 
+                                `<div class="w-16 h-16 rounded-full flex items-center justify-center 
+                                ${member.jenisKelamin === 'Laki-laki' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800'}">
+                                    <i class="fas ${member.jenisKelamin === 'Laki-laki' ? 'fa-male' : 'fa-female'} text-xl"></i>
+                                </div>`
+                            }
+                        </div>
+                        <div>
+                            <p class="font-medium">${member.namaAnggota}</p>
+                            <p class="text-sm text-gray-500">
+                                ${member.jenisKelamin} | 
+                                Baptis: ${member.baptis} | 
+                                Sidi: ${member.sidi}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                
+                anggotaContainer.appendChild(memberDiv);
+            });
+            
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+        
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+        
+        // Delete confirmation
+        function showDeleteConfirm(id) {
+            currentFamilyId = id;
+            
+            const family = families.find(f => f.id === id);
+            if (family) {
+                document.getElementById('confirmTitle').textContent = `Hapus ${family.namaKeluarga}?`;
+            }
+            
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+        
+        function confirmDelete() {
+            families = families.filter(f => f.id !== currentFamilyId);
+            localStorage.setItem('families', JSON.stringify(families));
+            
+            renderFamilyTable();
+            updateStatistics();
+            closeConfirmModal();
+        }
+        
+        // Export to CSV
+        function exportToCSV() {
+            if (families.length === 0) {
+                alert('Tidak ada data untuk diekspor');
+                return;
+            }
+            
+            // CSV header
+            let csv = 'Nama Keluarga,Kepala Keluarga,Nama Kelompok,Tempat Lahir,Tanggal Lahir,Jenis Kelamin,Status Menikah,Pendidikan,Ijazah Terakhir,Pekerjaan,Baptis,Sidi,Anggota\n';
+            
+            // CSV rows
+            families.forEach(family => {
+                const anggotaStr = family.anggota.map(m => 
+                    `${m.namaAnggota} (${m.jenisKelamin}, Baptis:${m.baptis}, Sidi:${m.sidi})`
+                ).join('; ');
+                
+                csv += `"${family.namaKeluarga}","${family.kepalaKeluarga}","${family.namaKelompok || ''}","${family.tempatLahir}","${family.tanggalLahir}","${family.jenisKelamin}","${family.statusMenikah}","${family.pendidikan || ''}","${family.ijazahTerakhir || ''}","${family.pekerjaan || ''}","${family.baptis}","${family.sidi}","${anggotaStr}"\n`;
+            });
+            
+            // Create download link
+            const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `data_keluarga_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
